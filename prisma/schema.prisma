@@ -208,3 +208,27 @@ model Payment {
   @@index([bookingId])
   @@index([status])
 }
+
+model SystemConfig {
+  id                      String   @id @default("default")
+  maintenanceMode         Boolean  @default(false)
+  allowPublicRegistration Boolean  @default(true)
+  enforceDictionaryCheck  Boolean  @default(true)
+  requireStaffTwoFactor   Boolean  @default(false)
+  bookingExpiryMinutes    Int      @default(30)
+  maxLoginAttemptsPerMin  Int      @default(5)
+  supportEmail            String   @default("concierge@stanbridge-airways.com")
+  announcementBanner      String   @default("")
+  updatedAt               DateTime @updatedAt
+}
+
+model ConfigRestorePoint {
+  id             String   @id @default(cuid())
+  label          String
+  notes          String?
+  configSnapshot Json
+  createdByEmail String
+  createdAt      DateTime @default(now())
+
+  @@index([createdAt])
+}

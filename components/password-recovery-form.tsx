@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Plane } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+import { validatePasswordAgainstDictionary } from "@/lib/password-security";
 
 export function PasswordRecoveryForm({
   mode,
@@ -39,6 +40,8 @@ export function PasswordRecoveryForm({
       } else {
         if (!token || invalidToken) throw new Error("This password reset link is invalid or has expired.");
         if (password !== confirmation) throw new Error("The passwords do not match.");
+        const passwordCheck = validatePasswordAgainstDictionary(password);
+        if (!passwordCheck.valid) throw new Error(passwordCheck.reason);
         const result = await authClient.resetPassword({ newPassword: password, token });
         if (result.error) throw new Error(result.error.message ?? "Could not reset the password.");
         setMessage("Your password has been updated. You can now sign in.");
@@ -79,7 +82,7 @@ export function PasswordRecoveryForm({
               <label>
                 <span>NEW PASSWORD</span>
                 <input autoComplete="new-password" maxLength={128} minLength={12} onChange={(event) => setPassword(event.target.value)} required type="password" value={password} />
-                <small>Use at least 12 characters.</small>
+                <small>Use 12+ characters with uppercase, lowercase, a number, and a symbol.</small>
               </label>
               <label>
                 <span>CONFIRM NEW PASSWORD</span>

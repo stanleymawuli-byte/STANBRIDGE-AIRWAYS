@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, Plane } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+import { validatePasswordAgainstDictionary } from "@/lib/password-security";
 
 type AuthFormProps = {
   mode: "login" | "register";
@@ -42,6 +43,14 @@ export function AuthForm({ mode }: AuthFormProps) {
     setIsSubmitting(true);
 
     try {
+      if (isRegistering) {
+        const passwordCheck = validatePasswordAgainstDictionary(password, email.trim());
+        if (!passwordCheck.valid) {
+          setErrorMessage(passwordCheck.reason);
+          return;
+        }
+      }
+
       const result = isRegistering
         ? await authClient.signUp.email({
             name: name.trim(),
@@ -61,6 +70,14 @@ export function AuthForm({ mode }: AuthFormProps) {
         }
         if (result.error.status === 503) {
           setErrorMessage("Account services are not configured yet. Please try again later.");
+          return;
+        }
+        if (result.error.status === 429) {
+          setErrorMessage("Too many attempts. Please wait a minute before trying again.");
+          return;
+        }
+        if (isRegistering && result.error.message) {
+          setErrorMessage(result.error.message);
           return;
         }
         setErrorMessage(
@@ -154,7 +171,7 @@ export function AuthForm({ mode }: AuthFormProps) {
               type="password"
               value={password}
             />
-            {isRegistering && <small>Use at least 12 characters.</small>}
+            {isRegistering && <small>Use 12+ characters with uppercase, lowercase, a number, and a symbol.</small>}
           </label>
 
           {errorMessage && <p className="auth-error" role="alert">{errorMessage}</p>}

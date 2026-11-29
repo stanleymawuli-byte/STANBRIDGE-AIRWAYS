@@ -2,12 +2,14 @@ import "server-only";
 
 import { createHmac } from "node:crypto";
 import { betterAuth } from "better-auth";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { hashPassword, verifyPassword } from "better-auth/crypto";
 import { prismaAdapter } from "@better-auth/prisma-adapter";
 import { nextCookies } from "better-auth/next-js";
 import { twoFactor } from "better-auth/plugins";
 import { prisma } from "@/lib/prisma";
 import { isEmailConfigured, sendPasswordResetEmail, sendVerificationEmail } from "@/lib/email";
+import { validatePasswordAgainstDictionary } from "@/lib/password-security";
 
 export class AuthConfigurationError extends Error {
   constructor(message: string) {
@@ -97,7 +99,16 @@ function createAuth() {
         await sendPasswordResetEmail({ user, url });
       },
       password: {
-        hash: (password) => hashPassword(pepperPassword(password)),
+        hash: (password) => {
+          const check = validatePasswordAgainstDictionary(password);
+          if (!check.valid) {
+            throw APIError.from("BAD_REQUEST", {
+              code: "WEAK_PASSWORD",
+              message: check.reason,
+            });
+          }
+          return hashPassword(pepperPassword(password));
+        },
         verify: ({ password, hash }) =>
           verifyPassword({ password: pepperPassword(password), hash }),
       },
@@ -137,6 +148,52 @@ function createAuth() {
     },
     advanced: {
       useSecureCookies: appUrl.protocol === "https:",
+    },
+    hooks: {
+      before: createAuthMiddleware(async (ctx) => {
+        if (
+          ctx.path !== "/sign-up/email" &&
+          ctx.path !== "/reset-password" &&
+          ctx.path !== "/change-password"
+        ) {
+          return;
+        }
+
+        let enforceDictionaryCheck = true;
+        let allowPublicRegistration = true;
+        try {
+          const config = await prisma.systemConfig.findUnique({ where: { id: "default" } });
+          if (config) {
+            enforceDictionaryCheck = config.enforceDictionaryCheck;
+            allowPublicRegistration = config.allowPublicRegistration;
+          }
+        } catch {
+          // Safe fallback if SystemConfig migration has not been applied yet
+        }
+
+        if (ctx.path === "/sign-up/email" && !allowPublicRegistration) {
+          throw APIError.from("FORBIDDEN", {
+            code: "REGISTRATION_DISABLED",
+            message: "Public registration is temporarily disabled by system configuration.",
+          });
+        }
+
+        const body = (ctx.body ?? {}) as {
+          password?: string;
+          newPassword?: string;
+          email?: string;
+        };
+        const candidate = ctx.path === "/sign-up/email" ? body.password : body.newPassword;
+        if (enforceDictionaryCheck && typeof candidate === "string") {
+          const check = validatePasswordAgainstDictionary(candidate, body.email);
+          if (!check.valid) {
+            throw APIError.from("BAD_REQUEST", {
+              code: "WEAK_PASSWORD",
+              message: check.reason,
+            });
+          }
+        }
+      }),
     },
     plugins: [
       twoFactor({

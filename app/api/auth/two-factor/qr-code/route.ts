@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import QRCode from "qrcode";
 import { getAuth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { decryptTotpSecret } from "@/lib/totp-decrypt";
+import { buildTotpUri, decryptTotpSecret } from "@/lib/totp-decrypt";
 
 export async function GET() {
   const session = await getAuth().api.getSession({ headers: await headers() });
@@ -22,14 +22,12 @@ export async function GET() {
     );
   }
 
-  const plainSecret = await decryptTotpSecret(twoFactor.secret);
-  const email = session.user.email;
-  const totpURI = `otpauth://totp/StanBridge%20Airways:${encodeURIComponent(email)}?secret=${plainSecret}&issuer=StanBridge%20Airways`;
-
   try {
+    const plainSecret = await decryptTotpSecret(twoFactor.secret);
+    const totpURI = buildTotpUri(session.user.email, plainSecret);
     const qrCodeDataUrl = await QRCode.toDataURL(totpURI, {
       width: 240,
-      margin: 1.5,
+      margin: 2,
       color: {
         dark: "#071d32",
         light: "#ffffff",
@@ -44,7 +42,7 @@ export async function GET() {
   } catch (error) {
     console.error("Failed to generate QR code", error);
     return NextResponse.json(
-      { error: "Failed to render QR code." },
+      { error: "Failed to decrypt or render authenticator QR code." },
       { status: 500 },
     );
   }

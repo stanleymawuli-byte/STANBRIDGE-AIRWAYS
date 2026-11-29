@@ -315,7 +315,7 @@ export function TwoFactorSettings({ enabled }: { enabled: boolean }) {
                   maxLength={6}
                   placeholder="000 000"
                   value={testCode}
-                  onChange={(e) => setTestCode(e.target.value)}
+                  onChange={(e) => setTestCode(e.target.value.replace(/\s+/g, ""))}
                   className="w-32 text-center text-xs px-2.5 py-1.5 border border-[#e1dfd8] rounded font-mono bg-white outline-none focus:border-[#c9a66b]"
                 />
                 <button
@@ -495,7 +495,7 @@ export function TwoFactorSettings({ enabled }: { enabled: boolean }) {
                 autoComplete="one-time-code" 
                 inputMode="numeric" 
                 maxLength={8} 
-                onChange={(event) => setCode(event.target.value)} 
+                onChange={(event) => setCode(event.target.value.replace(/\s+/g, ""))}
                 pattern="[0-9]{6,8}" 
                 required 
                 placeholder="000 000"

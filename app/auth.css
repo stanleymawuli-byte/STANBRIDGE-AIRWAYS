@@ -509,6 +509,121 @@
   font-size: 11px;
 }
 
+.admin-success {
+  margin: 20px 0 0;
+  padding: 12px 14px;
+  border: 1px solid #cce3d4;
+  background: #eff9f2;
+  color: #286044;
+  font-size: 11px;
+}
+
+.admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 22px;
+  border-bottom: 1px solid #e6e3dc;
+  padding-bottom: 12px;
+}
+
+.admin-tab,
+.admin-subtab {
+  border: 1px solid #e1dfd8;
+  background: #fff;
+  color: #50616c;
+  padding: 9px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-tab.active,
+.admin-subtab.active {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+}
+
+.admin-subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-report-body {
+  display: grid;
+  gap: 16px;
+}
+
+.admin-report-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.admin-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.admin-pill {
+  padding: 6px 10px;
+  background: #f6f4ef;
+  border: 1px solid #e8e4da;
+  font-size: 10px;
+  color: #50616c;
+}
+
+.admin-action.admin-danger {
+  border-color: #ebc9c6;
+  color: #963b35;
+}
+
+.admin-system-stack {
+  display: grid;
+  gap: 16px;
+}
+
+.admin-config-form,
+.admin-backup-form {
+  display: grid;
+  gap: 14px;
+}
+
+.admin-backup-form {
+  grid-template-columns: 1fr 1fr auto;
+  margin-bottom: 18px;
+}
+
+.admin-backup-form input,
+.admin-config-grid input {
+  min-height: 38px;
+  border: 1px solid #e1dfd8;
+  background: #fff;
+  color: var(--navy);
+  padding: 7px 10px;
+  font-size: 11px;
+}
+
+.admin-config-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.admin-check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 11px;
+  color: var(--navy);
+}
+
 .auth-switch {
   margin: 20px 0 0;
   color: #687782;
@@ -629,6 +744,11 @@
     .admin-panel-heading {
       align-items: flex-start;
       flex-direction: column;
+    }
+
+    .admin-backup-form,
+    .admin-config-grid {
+      grid-template-columns: 1fr;
     }
   }
 
