@@ -29,6 +29,7 @@ export function TwoFactorChallenge() {
   const [secretKey, setSecretKey] = useState<string>("");
   const [resolvedEmail, setResolvedEmail] = useState<string>("");
   const [qrLoading, setQrLoading] = useState(true);
+  const [qrError, setQrError] = useState("");
   const [showSecret, setShowSecret] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -54,9 +55,13 @@ export function TwoFactorChallenge() {
           setQrCodeDataUrl(data.qrCodeDataUrl);
           if (data.secret) setSecretKey(data.secret);
           if (data.email) setResolvedEmail(data.email);
+          setQrError("");
+        } else if (isMounted && !res.ok) {
+          setQrError(data.error || "Could not load authenticator QR code.");
         }
       } catch (err) {
         console.error("Failed to load two-factor challenge QR code", err);
+        if (isMounted) setQrError("Could not load authenticator QR code.");
       } finally {
         if (isMounted) setQrLoading(false);
       }
@@ -149,7 +154,7 @@ export function TwoFactorChallenge() {
                 </div>
               ) : (
                 <div className="p-3 bg-white border border-[#e1dfd8] rounded-xl text-xs text-[#74818b]">
-                  Please enter the 6-digit code from your authenticator app below.
+                  {qrError || "Please enter the 6-digit code from your authenticator app below."}
                 </div>
               )}
 

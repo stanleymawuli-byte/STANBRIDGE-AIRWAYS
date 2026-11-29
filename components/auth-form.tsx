@@ -51,6 +51,12 @@ export function AuthForm({ mode }: AuthFormProps) {
         }
       }
 
+      if (!isRegistering) {
+        try {
+          sessionStorage.setItem("sb_auth_challenge_email", email.trim().toLowerCase());
+        } catch {}
+      }
+
       const result = isRegistering
         ? await authClient.signUp.email({
             name: name.trim(),
